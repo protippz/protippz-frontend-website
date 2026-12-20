@@ -11,11 +11,38 @@ import {
 } from "@/components/ui/avatar";
 import { ArrowRight, Play, Zap, X } from "lucide-react";
 import { IMAGE } from "@/constant/image.index";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+
+const MODAL_ANIMATION_MS = 300;
 
 function HeroSection() {
-  const [isVideoOpen, setIsVideoOpen] = useState(false);
+  // "closing" keeps the modal mounted while its exit animation plays.
+  const [videoState, setVideoState] = useState<"closed" | "open" | "closing">("closed");
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openVideo = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setVideoState("open");
+  };
+  const closeVideo = () => {
+    setVideoState("closing");
+    closeTimer.current = setTimeout(() => setVideoState("closed"), MODAL_ANIMATION_MS);
+  };
+
+  useEffect(() => {
+    if (videoState !== "open") return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeVideo();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [videoState]);
+
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+
+  const closing = videoState === "closing";
 
   const videoId = "mNDU0JyH1I4";
   const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
@@ -67,7 +94,7 @@ function HeroSection() {
                 variant="outline"
                 size="lg"
                 className="w-full sm:w-auto border-[#2FC191] text-[#2FC191] cursor-pointer hover:bg-[#2FC191]/10 font-semibold px-7 py-3 rounded-xl gap-2 transition-all duration-200"
-                onClick={() => setIsVideoOpen(true)}
+                onClick={() => openVideo()}
               >
                 <Play className="w-4 h-4 fill-current" />
                 How it works
@@ -135,27 +162,27 @@ function HeroSection() {
         </div>
 
         {/* Video Modal */}
-        <AnimatePresence>
-          {isVideoOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
-              onClick={() => setIsVideoOpen(false)}
+        {videoState !== "closed" && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="How PROTIPPZ works video"
+              className={`fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm duration-300 motion-reduce:animate-none ${
+                closing ? "animate-out fade-out [animation-fill-mode:forwards]" : "animate-in fade-in"
+              }`}
+              onClick={closeVideo}
             >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="relative w-full max-w-4xl mx-4 aspect-video"
+              <div
+                className={`relative w-full max-w-4xl mx-4 aspect-video duration-300 ease-out motion-reduce:animate-none ${
+                  closing
+                    ? "animate-out fade-out zoom-out-90 [animation-fill-mode:forwards]"
+                    : "animate-in fade-in zoom-in-90"
+                }`}
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Close button */}
                 <button
-                  onClick={() => setIsVideoOpen(false)}
+                  onClick={closeVideo}
                   className="absolute -top-12 right-0 z-10 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors duration-200"
                   aria-label="Close video"
                 >
@@ -170,10 +197,9 @@ function HeroSection() {
                   allowFullScreen
                   title="How PROTOIPPZ works"
                 />
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           )}
-        </AnimatePresence>
       </section>
     </>
   );

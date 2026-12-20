@@ -9,5 +9,10 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function SportsNewsLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return (
+    <>
+      <h1 className="sr-only">{"Sports news: women's sports, WNBA, NWSL, college and HBCU headlines"}</h1>
+      {children}
+    </>
+  );
 }

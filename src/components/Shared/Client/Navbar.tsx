@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Dropdown } from "antd";
+import React, { useCallback, useRef, useState } from "react";
+import { useDismiss } from "@/components/ui/use-dismiss";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -53,6 +53,9 @@ const isRouteActive = (
 
 const Navbar: React.FC = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
+  const closeUserMenu = useCallback(() => setDropdownOpen(false), []);
+  useDismiss(dropdownOpen, closeUserMenu, [userMenuRef]);
   const [moreOpen, setMoreOpen] = useState(false);
   const data = useContextData();
   const router = useRouter();
@@ -360,18 +363,15 @@ const Navbar: React.FC = () => {
                 </Link>
 
                 {/* User Profile Dropdown */}
-                <div className="relative">
-                  <Dropdown
-                    dropdownRender={() => userDropdownContent}
-                    trigger={["click"]}
-                    placement="bottomRight"
-                    open={dropdownOpen}
-                    onOpenChange={setDropdownOpen}
-                    getPopupContainer={(triggerNode) =>
-                      triggerNode.parentElement || document.body
-                    }
-                  >
-                    <button className="flex items-center justify-center w-9 h-9 rounded-full bg-[#2FC191] text-white hover:opacity-90 transition-all duration-200 cursor-pointer">
+                <div className="relative" ref={userMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setDropdownOpen((open) => !open)}
+                      aria-haspopup="menu"
+                      aria-expanded={dropdownOpen}
+                      aria-label="Account menu"
+                      className="flex items-center justify-center w-9 h-9 rounded-full bg-[#2FC191] text-white hover:opacity-90 transition-all duration-200 cursor-pointer"
+                    >
                       {data?.userData?.profile_image ? (
                         <Image
                           src={data.userData.profile_image}
@@ -388,7 +388,11 @@ const Navbar: React.FC = () => {
                         </span>
                       )}
                     </button>
-                  </Dropdown>
+                    {dropdownOpen && (
+                      <div className="absolute right-0 top-full z-[1050] mt-1">
+                        {userDropdownContent}
+                      </div>
+                    )}
                 </div>
               </div>
             ) : (

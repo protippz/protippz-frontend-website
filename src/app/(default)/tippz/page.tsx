@@ -3,7 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import Cards, { TippzStepItem } from "@/components/Tippz/Cards";
 import PhoneMockup from "@/components/Tippz/PhoneMockup";
-import Money from "@/Assets/Money.png";
+import Money from "@/Assets/Money.webp";
 import player from "@/Assets/player.webp";
 import playstore from "@/Assets/playstore.png";
 import qrCode from "@/Assets/qrcode.png";
@@ -56,7 +56,8 @@ const cardData: TippzStepItem[] = [
   {
     _id: "3",
     stepNumber: "03",
-    videoUrl: "/videos/video.mp4",
+    videoUrl: "/videos/rewards-480p.mp4",
+    videoPoster: "/videos/rewards-poster.webp",
     title: "Earn Rewards & Win Prizes",
     description:
       "Accumulate reward points with every tip sent and redeem for authentic sports merchandise, tickets, and weekly giveaways.",

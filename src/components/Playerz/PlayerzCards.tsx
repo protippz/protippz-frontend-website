@@ -2,6 +2,7 @@
 
 import React, { memo, useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { imageUrl } from "@/lib/api/config";
 import BookmarkButton from "../Shared/Client/BookmarkButton";
 import defaultPlayer from "@/Assets/playerDefult.jpg";
@@ -119,6 +120,7 @@ const PlayerzCards: React.FC<PlayerzCardsProps> = ({ token, item }) => {
   return (
     <SendTipsButton item={item} token={token}>
       {({ openTip, openDetails }) => {
+        const profileHref = item?._id ? `/playerz/${item._id}` : "/playerz";
         return (
           <div className="relative bg-white/95 backdrop-blur-xl border border-slate-200/90 hover:border-slate-300 rounded-[24px] sm:rounded-[28px]  transition-colors duration-300 overflow-hidden mb-5 sm:mb-7">
             <div className="flex flex-col md:flex-row items-stretch p-3.5 sm:p-5 md:p-3 gap-2 sm:gap-2">
@@ -236,11 +238,12 @@ const PlayerzCards: React.FC<PlayerzCardsProps> = ({ token, item }) => {
 
                   <div className="mt-3 sm:mt-3.5">
                     <h3
-                      onClick={openDetails}
                       className="text-2xl sm:text-3xl lg:text-[34px] font-black uppercase text-[#053697] tracking-tight leading-tight hover:text-[#042870] transition-colors cursor-pointer"
                       title={item?.name || "Player"}
                     >
-                      {item?.name || "ALEXIS ANDREWS"}
+                      <Link href={profileHref} className="hover:text-[#042870] transition-colors">
+                        {item?.name || "ALEXIS ANDREWS"}
+                      </Link>
                     </h3>
 
                     <div className="flex sm:hidden items-center gap-1.5 font-mono text-xs text-slate-500 mt-1">
@@ -352,15 +355,14 @@ const PlayerzCards: React.FC<PlayerzCardsProps> = ({ token, item }) => {
                     <span className="text-white">SEND TIP</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={openDetails}
+                  <Link
+                    href={profileHref}
                     className="flex-1 min-w-0 h-9 px-5 sm:px-6 rounded-md bg-[#053697] hover:bg-[#042870] text-white font-black text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
                     title={`View profile for ${item?.name || "Player"}`}
                   >
                     <span className="truncate">VIEW ATHLETE PROFILE</span>
                     <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white shrink-0" />
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>

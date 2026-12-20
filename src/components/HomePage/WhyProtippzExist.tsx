@@ -1,13 +1,6 @@
-"use client";
-
-import { useRef } from "react";
 import { IMAGE } from "@/constant/image.index";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const steps = [
   {
@@ -81,11 +74,8 @@ const steps = [
 ];
 
 function WhyProtippzExist() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-
   return (
     <section
-      ref={sectionRef}
       className="relative w-full bg-white!"
       aria-labelledby="why-protippz-heading"
     >
@@ -204,89 +194,6 @@ function WhyProtippzExist() {
             ))}
           </div>
         </div>
-        {/* <div className="grid grid-cols-1 lg:grid-cols-2 h-full gap-2 items-center">
-
-          
-          <div
-            className="relative rounded-md overflow-hidden border bg-white"
-            style={{ borderColor: '#D0D7DE' }}
-          >
-            
-            <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-white/60 to-transparent z-10" />
-
-            <Image
-              priority
-              placeholder="blur"
-              blurDataURL={IMAGE.protippzWorkflow.blurDataURL}
-              src={IMAGE.protippzWorkflow}
-              alt="Protippz Workflow"
-              width={800}
-              height={600}
-              className="w-full h-auto object-cover"
-            />
-          </div>
-
-          
-          <div className="flex flex-col h-full gap-2">
-            {steps.map((step, i) => (
-              <div
-                key={step.number}
-                className="group relative h-full bg-[#2FC191] rounded-xl border px-5 py-5 flex items-start gap-2 transition-all duration-200"
-              >
-                
-                {i < steps.length - 1 && (
-                  <div
-                    className="absolute left-[2.35rem] top-[4.25rem] w-px h-[calc(100%+0.75rem)] z-0"
-                    style={{ background: 'rgba(47,193,145,0.15)' }}
-                    aria-hidden="true"
-                  />
-                )}
-
-                
-                <div
-                  className="relative z-10 shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold tracking-wider border"
-                  style={{
-                    background: '#fff',
-                    borderColor: '#fff',
-                    color: '#2FC191',
-                  }}
-                >
-                  {step.number}
-                </div>
-
-                
-                <div className="flex-1 pt-0.5">
-                  <div className="flex items-center gap-2 mb-1.5">
-                    {step.icon}
-                    <h3 className="text-white font-semibold text-[15px] leading-snug">
-                      {step.title}
-                    </h3>
-                  </div>
-                  <p className="text-white text-sm leading-relaxed">
-                    {step.description}
-                  </p>
-                </div>
-
-                
-                <div
-                  className="shrink-0 self-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                  aria-hidden="true"
-                >
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path
-                      d="M3 7h8M7 3.5L10.5 7 7 10.5"
-                      stroke="#2FC191"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div> */}
       </div>
 
       {/* Subtle bottom border */}

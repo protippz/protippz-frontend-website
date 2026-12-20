@@ -6,12 +6,9 @@ import { FaGoogle } from "react-icons/fa6";
 import { Mail, Lock, Loader2, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useGoogleLogin } from "@react-oauth/google";
 import { toast } from "@/components/ui/toast";
-import {
-  useGoogleLoginMutation,
-  useLoginMutation,
-} from "@/redux/features/auth/authApi";
+import { useLoginMutation } from "@/redux/features/auth/authApi";
+import { useGoogleAuth } from "@/lib/auth/useGoogleAuth";
 import { clearStaleAuthToken, setAuthToken } from "@/lib/auth/token";
 import { getApiErrorMessage } from "@/lib/api/errors";
 import sfemalePlayer from "@/../public/new/female-player.webp";
@@ -35,7 +32,6 @@ const SignInPage: React.FC = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [signIn] = useLoginMutation();
-  const [googleSignIn] = useGoogleLoginMutation();
 
   // Clean up any expired / dead tokens on mount so the form works cleanly
   useEffect(() => {
@@ -63,75 +59,11 @@ const SignInPage: React.FC = () => {
     return role === "user" ? "/community" : role === "team" ? "/team-home":"/home";
   };
 
-  const login = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const response = await fetch(
-          "https://www.googleapis.com/oauth2/v3/userinfo",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${tokenResponse?.access_token}`,
-            },
-          },
-        );
-
-        if (!response.ok) {
-          toast.error("Failed to fetch user info");
-          return;
-        }
-
-        const userDetails = await response.json();
-        const phone =
-          userDetails?.phone ||
-          userDetails?.phoneNumber ||
-          userDetails?.phone_number ||
-          "";
-
-        // Only send genuine OneSignal push subscription ID (empty string if not opted-in)
-        const playerId = await getOneSignalPushSubscriptionId();
-        const platform = getPlatform();
-
-        const data = {
-          name: userDetails.name || "",
-          picture: userDetails.picture || "",
-          email: userDetails.email || "",
-          username: userDetails.name || userDetails.email?.split("@")[0] || "",
-          address: userDetails?.address || "",
-          phone,
-          playerId,
-          platform,
-        };
-
-        let res;
-        try {
-          res = await googleSignIn(data).unwrap();
-        } catch (apiErr) {
-          toast.error(
-            getApiErrorMessage(apiErr, "Something went wrong. Please try again."),
-          );
-          return;
-        }
-        if (res?.success) {
-          setAuthToken(res?.data?.accessToken);
-          toast.success(res?.message || "Logged in successfully!");
-
-          // OneSignal identity is linked by <OneSignalHandler /> once the
-          // profile loads on the next page, so no sync is needed here.
-          const target = getRedirectTarget(res?.data?.role);
-          window.location.href = target;
-        } else {
-          toast.error(
-            res?.message || "Something went wrong. Please try again.",
-          );
-        }
-      } catch (err) {
-        console.error("Google sign in error:", err);
-        toast.error("Google sign in failed. Please try standard login.");
-      }
-    },
-    onError: () => {
-      toast.error("Google sign in was cancelled or failed.");
+  const google = useGoogleAuth({
+    oneTap: true,
+    onAuthenticated: (role) => {
+      // OneSignal identity is linked by <OneSignalHandler /> after redirect.
+      window.location.href = getRedirectTarget(role);
     },
   });
 
@@ -226,26 +158,39 @@ const SignInPage: React.FC = () => {
             </p>
           </div>
 
-          {/* Google Button */}
-          <button
-            type="button"
-            onClick={() => login()}
-            className="mt-5 w-full h-10 rounded-full bg-[#f1f3f6] hover:bg-[#e6e9ee] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-gray-700 cursor-pointer border border-transparent active:scale-[0.99]"
-          >
-            <FaGoogle className="text-red-500 text-sm" />
-            <span>Google</span>
-          </button>
+          {/* Google Button + divider (hidden when Google is not configured) */}
+          {google.enabled && (
+            <>
+              <button
+                type="button"
+                onClick={google.start}
+                disabled={google.loading || loading}
+                aria-busy={google.loading}
+                className="mt-5 w-full h-10 rounded-full bg-[#f1f3f6] hover:bg-[#e6e9ee] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-gray-700 cursor-pointer border border-transparent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {google.loading ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-gray-500" />
+                ) : (
+                  <FaGoogle className="text-red-500 text-sm" />
+                )}
+                <span>{google.loading ? "Connecting to Google..." : "Continue with Google"}</span>
+              </button>
 
-          {/* Divider */}
-          <div className="relative my-4 flex items-center justify-center">
-            <div className="border-t border-gray-200 w-full" />
-            <span className="bg-white px-3 text-[11px] text-gray-400 absolute">
-              or sign in with email
-            </span>
-          </div>
+              {/* Divider */}
+              <div className="relative my-4 flex items-center justify-center">
+                <div className="border-t border-gray-200 w-full" />
+                <span className="bg-white px-3 text-[11px] text-gray-400 absolute">
+                  or sign in with email
+                </span>
+              </div>
+            </>
+          )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="w-full space-y-3.5">
+          <form
+            onSubmit={handleSubmit}
+            className={`w-full space-y-3.5 ${google.enabled ? "" : "mt-5"}`}
+          >
             {/* Email or Username */}
             <div className="relative flex items-center">
               <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none" />

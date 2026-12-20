@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import Script from "next/script";
 import NextTopLoader from "nextjs-toploader";
 import GoogleAnalytics from "@/components/GoogleAnalytics/GoogleAnalytics";
@@ -13,10 +14,21 @@ import {
   DEFAULT_OG_IMAGE,
   DEFAULT_TITLE,
   SITE_NAME,
+  TWITTER_HANDLE,
   jsonLdOrganization,
   jsonLdWebsite,
 } from "@/lib/seo";
 import "./globals.css";
+
+// Same font as the former Google Fonts @import (all weights, italic, optical size),
+// but self-hosted, preloaded and with a size-adjusted fallback (no layout shift).
+const inter = Inter({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  display: "swap",
+  variable: "--font-inter",
+});
 
 const CHATBOT_SCRIPT_URL =
   process.env.NEXT_PUBLIC_CHATBOT_SCRIPT ||
@@ -49,6 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: TWITTER_HANDLE,
+    creator: TWITTER_HANDLE,
     title: DEFAULT_TITLE,
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
@@ -81,7 +95,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <JsonLd data={[jsonLdOrganization(), jsonLdWebsite()]} />
         <ReduxProvider>

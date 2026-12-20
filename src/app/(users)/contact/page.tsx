@@ -23,7 +23,7 @@ import {
   ShieldCheck,
   Building2,
 } from "lucide-react";
-import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaLinkedinIn } from "react-icons/fa";
 
 const INQUIRY_TOPICS = [
   "General Inquiry",
@@ -283,6 +283,15 @@ const ContactUsPage: React.FC = () => {
                     aria-label="Facebook"
                   >
                     <FaFacebookF className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/company/protippz"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-xl border border-slate-200 hover:border-[#053697] hover:bg-blue-50 text-slate-600 hover:text-[#053697] flex items-center justify-center transition-colors"
+                    aria-label="LinkedIn"
+                  >
+                    <FaLinkedinIn className="w-3.5 h-3.5" />
                   </a>
                 </div>
               </div>

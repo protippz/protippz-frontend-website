@@ -163,21 +163,13 @@ body {
   user-select: none;
 } */
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
-
 @import "tailwindcss";
 @import "tw-animate-css";
-@font-face {
-  font-family: "Edosz";
-  src: url("/fonts/edosz.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
 
 body {
   background-color: #fafbfb;
-  font-family: "Inter", sans-serif;
+  /* Self-hosted by next/font (src/app/layout.tsx) – no render-blocking request. */
+  font-family: var(--font-inter), "Inter", sans-serif;
 }
 
 .quick-actions-wrapper {
@@ -326,10 +318,6 @@ body {
 
 .border-zero {
   @apply border border-black/20;
-}
-
-.font-e {
-  font-family: "Edosz", sans-serif;
 }
 
 /* Custom Sleek Scrollbar */

@@ -8,14 +8,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "@/components/ui/toast";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useGoogleLogin } from "@react-oauth/google";
-import {
-  useGoogleLoginMutation,
-  useRegisterMutation,
-} from "@/redux/features/auth/authApi";
-import { setAuthToken } from "@/lib/auth/token";
+import { useRegisterMutation } from "@/redux/features/auth/authApi";
+import { useGoogleAuth } from "@/lib/auth/useGoogleAuth";
 import { getApiErrorMessage } from "@/lib/api/errors";
-import fanBanner from "@/../public/new/fanbase.png";
+import fanBanner from "@/../public/new/fanbase.webp";
 import athleteBanner from "@/../public/new/female-player.webp";
 import { getOneSignalPushSubscriptionId } from "@/lib/onesignal";
 import { getPlatform } from "@/lib/platform";
@@ -35,7 +31,6 @@ const SignUpFormContent: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [registerUser] = useRegisterMutation();
-  const [googleSignIn] = useGoogleLoginMutation();
 
   // Read and react to accountType and invite token from URL searchParams
   useEffect(() => {
@@ -69,75 +64,22 @@ const SignUpFormContent: React.FC = () => {
     void getOneSignalPushSubscriptionId();
   }, []);
 
-  // Google 1-Click Login / Signup
-  const login = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
+  // Google 1-click sign up / sign in (fan accounts)
+  const google = useGoogleAuth({
+    role: accountType === "athlete" ? "player" : "user",
+    accountType,
+    inviteToken: invite,
+    // Google sign-up is offered to fans only (athletes need the full form).
+    oneTap: accountType === "fan",
+    onAuthenticated: (role) => {
       try {
-        const response = await fetch(
-          "https://www.googleapis.com/oauth2/v3/userinfo",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${tokenResponse?.access_token}`,
-            },
-          },
-        );
-
-        if (!response.ok) {
-          toast.error("Failed to fetch Google user info");
-          return;
-        }
-
-        const userDetails = await response.json();
-        const playerId = await getOneSignalPushSubscriptionId();
-        const platform = getPlatform();
-
-        const data = {
-          name: userDetails.name || "",
-          picture: userDetails.picture || "",
-          email: userDetails.email || "",
-          username:
-            userDetails.email?.split("@")[0] ||
-            userDetails.name ||
-            (accountType === "athlete" ? "athlete" : "fan"),
-          address: userDetails?.address || "",
-          phone:
-            userDetails?.phone ||
-            userDetails?.phoneNumber ||
-            userDetails?.phone_number ||
-            "",
-          role: accountType === "athlete" ? "player" : "user",
-          accountType,
-          playerId,
-          platform,
-        };
-
-        let res;
-        try {
-          res = await googleSignIn(data).unwrap();
-        } catch (apiErr) {
-          toast.error(
-            getApiErrorMessage(apiErr, "Authentication failed. Please try again."),
-          );
-          return;
-        }
-        if (res?.success) {
-          setAuthToken(res?.data?.accessToken);
-          localStorage.setItem("accountType", accountType);
-          toast.success(res?.message || "Signed up successfully!");
-          window.location.href = accountType === "athlete" ? "/home" : "/";
-        } else {
-          toast.error(
-            res?.message || "Authentication failed. Please try again.",
-          );
-        }
-      } catch (error) {
-        console.error("Google login error:", error);
-        toast.error("Google sign up failed. Please try standard sign up.");
+        localStorage.setItem("accountType", accountType);
+      } catch {
+        /* storage unavailable */
       }
-    },
-    onError: () => {
-      toast.error("Google sign in was cancelled or failed.");
+      // Existing accounts keep their own role, so route by what the backend returns.
+      const r = role ?? (accountType === "athlete" ? "player" : "user");
+      window.location.href = r === "player" ? "/home" : r === "team" ? "/team-home" : "/";
     },
   });
 
@@ -355,19 +297,25 @@ const SignUpFormContent: React.FC = () => {
           )}
 
           {/* Google Button */}
-          {accountType === "fan" && (
+          {google.enabled && accountType === "fan" && (
             <button
               type="button"
-              onClick={() => login()}
-              className="mt-5 w-full h-10 rounded-full bg-[#f1f3f6] hover:bg-[#e6e9ee] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-gray-700 cursor-pointer border border-transparent  active:scale-[0.99]"
+              onClick={google.start}
+              disabled={google.loading || formLoading}
+              aria-busy={google.loading}
+              className="mt-5 w-full h-10 rounded-full bg-[#f1f3f6] hover:bg-[#e6e9ee] transition-colors flex items-center justify-center gap-2.5 text-xs font-semibold text-gray-700 cursor-pointer border border-transparent active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              <FaGoogle className="text-red-500 text-sm" />
-              <span>Continue with Google</span>
+              {google.loading ? (
+                <Loader2 className="w-4 h-4 animate-spin text-gray-500" />
+              ) : (
+                <FaGoogle className="text-red-500 text-sm" />
+              )}
+              <span>{google.loading ? "Connecting to Google..." : "Continue with Google"}</span>
             </button>
           )}
 
           {/* Divider */}
-          {accountType === "fan" && (
+          {google.enabled && accountType === "fan" && (
             <div className="relative my-4 flex items-center justify-center">
               <div className="border-t border-gray-200 w-full" />
               <span className="bg-white px-3 text-[11px] text-gray-400 absolute">

@@ -33,9 +33,17 @@ export const DEFAULT_KEYWORDS = [
   "sports community",
 ];
 
+/** Official profiles – emitted as Organization.sameAs so Google links them to the brand. */
 export const SOCIAL_PROFILES: string[] = [
-  // Add official profile URLs here; they are emitted as Organization.sameAs.
+  "https://x.com/protippz",
+  "https://www.instagram.com/protippz/",
+  "https://www.linkedin.com/company/protippz",
+  "https://www.facebook.com/profile.php?id=61566917812469",
+  "https://www.youtube.com/@PROTIPPZ",
 ];
+
+/** X (Twitter) handle used for share-card attribution. */
+export const TWITTER_HANDLE = "@protippz";
 
 export interface BuildMetadataInput {
   /** Page title without the brand suffix (the root template adds it). */
@@ -113,6 +121,8 @@ export function buildMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: TWITTER_HANDLE,
+      creator: TWITTER_HANDLE,
       title: fullTitle,
       description,
       images: [ogImage],

@@ -1,6 +1,6 @@
 "use client";
 
-import signupGif from "@/../public/new/signup.webp";
+import InViewVideo from "@/components/ui/InViewVideo";
 import trophy from "@/../public/new/trophy-dark.webp";
 import Image from "next/image";
 
@@ -41,12 +41,10 @@ function Card1() {
         border: "1px solid rgba(5,54,151,0.35)",
       }}
     >
-      <Image
-        src={signupGif}
-        alt=""
-        fill
-        className="absolute inset-0 object-cover opacity-25"
-        unoptimized
+      <InViewVideo
+        src="/new/signup-loop.mp4"
+        poster="/new/signup-poster.webp"
+        className="absolute inset-0 h-full w-full object-cover opacity-25"
       />
 
       <div
@@ -200,10 +198,10 @@ export default function HowItWork() {
               How it works
             </span>
           </div>
-          <h1 className="text-2xl  sm:text-4xl md:text-5xl font-bold text-[#053697] mb-4">
+          <h2 className="text-2xl  sm:text-4xl md:text-5xl font-bold text-[#053697] mb-4">
             Start supporting athletes in 4{" "}
             <span className="text-[#2FC191]">simple steps</span>
-          </h1>
+          </h2>
 
           <p className="text-black/40 max-w-2xl mx-auto">
             Follow our simple guide to support your favorite female athletes,

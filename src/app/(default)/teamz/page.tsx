@@ -47,7 +47,7 @@ const TeamPage = async ({ searchParams }: ParamsProps) => {
 
   return (
     <div className="max-w-355 mx-auto mt-2 sm:mt-3 px-2 sm:px-4 pb-14">
-      {/* // <GoToTop /> */}
+      <h1 className="sr-only">Teamz: support your favorite sports teams</h1>
       {/* Unified Master Container Card: Sticky shell with independent scrolling for sidebar and cards */}
       <div className="bg-white rounded-md border border-slate-200/90 overflow-hidden flex flex-col lg:flex-row divide-y lg:divide-y-0 lg:divide-x divide-slate-200 lg:sticky lg:top-[64px] h-[calc(100dvh-120px)] sm:h-[calc(100dvh-125px)] lg:h-[calc(100vh-125px)] min-h-[460px] sm:min-h-[520px] lg:min-h-[550px]">
         {/* Left Column: League Filter Sidebar (shrink-0 on mobile, full height scrollable on desktop) */}

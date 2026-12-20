@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import rewardbg from "@/Assets/rewardbgs.png";
+import rewardbg from "@/Assets/rewardbgs.webp";
 import InfiniteRewardList from "@/components/rewardz/Client/InfiniteRewardList";
 import Rewards from "@/components/rewardz/Rewards";
 import { redirect } from "next/navigation";

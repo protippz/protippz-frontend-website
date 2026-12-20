@@ -1,9 +1,8 @@
-"use client";
-
 import React from "react";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import InViewVideo from "@/components/ui/InViewVideo";
 
 export interface TippzStepItem {
   _id: string;
@@ -12,6 +11,7 @@ export interface TippzStepItem {
   description: string;
   image?: StaticImageData | string;
   videoUrl?: string;
+  videoPoster?: string;
   linkHref?: string;
   linkText?: string;
 }
@@ -36,14 +36,10 @@ const Cards: React.FC<Props> = ({ data }) => {
               priority={data.stepNumber === "01"}
             />
           ) : data?.videoUrl ? (
-            <video
+            <InViewVideo
               className="w-full h-full object-cover"
               src={data.videoUrl}
-              controls={false}
-              muted
-              autoPlay
-              loop
-              playsInline
+              poster={data.videoPoster}
             />
           ) : null}
 

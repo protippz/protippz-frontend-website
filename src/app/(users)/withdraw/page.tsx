@@ -1,6 +1,6 @@
 import React from "react";
 import { FaLongArrowAltRight } from "react-icons/fa";
-import withdraw from "@/Assets/withdraw.png";
+import withdraw from "@/Assets/withdraw.webp";
 import Link from "next/link";
 const WithdrawPage = () => {
   return (

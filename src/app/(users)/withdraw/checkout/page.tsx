@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Form, Radio, Input, Button } from "antd";
+import { Field, PrimaryButton, RadioOption, TextInput } from "@/components/ui/form-controls";
 import Image from "next/image";
 import ach from "@/Assets/ach.png";
 import check2 from "@/Assets/check2.png";
@@ -10,11 +10,62 @@ import { toast } from "@/components/ui/toast";
 import { useCreateWithdrawMutation } from "@/redux/features/payment/paymentApi";
 import { getApiErrorMessage } from "@/lib/api/errors";
 
+interface WithdrawField {
+  name: string;
+  label: string;
+  placeholder: string;
+  message: string;
+  type?: string;
+}
+
+const ACH_FIELDS: WithdrawField[] = [
+  { name: "bankAccountNumber", label: "Bank Account Number", placeholder: "Enter Bank Account Number", message: "Please input your bank account number!" },
+  { name: "routingNumber", label: "Routing Number", placeholder: "Enter Routing Number", message: "Please input your routing number!" },
+  { name: "accountType", label: "Account Type", placeholder: "Enter Account Type", message: "Please input your account type!" },
+  { name: "bankName", label: "Bank Name", placeholder: "Enter Bank Name", message: "Please input your bank name!" },
+  { name: "accountHolderName", label: "Account Holder Name", placeholder: "Enter Account Holder Name", message: "Please input your account holder name!" },
+];
+
+const CHECK_FIELDS: WithdrawField[] = [
+  { name: "fullName", label: "Full Name", placeholder: "Enter Full Name", message: "Please input your full name!" },
+  { name: "email", label: "Email", placeholder: "Enter Email", message: "Please input your Email!", type: "email" },
+  { name: "streetAddress", label: "Street Address", placeholder: "Enter Street Address", message: "Please input your street address!" },
+  { name: "city", label: "City", placeholder: "Enter City", message: "Please input your city!" },
+  { name: "state", label: "State", placeholder: "Enter State", message: "Please input your state!" },
+  { name: "zipCode", label: "Zip Code", placeholder: "Enter Zip Code", message: "Please input your zip code!" },
+];
+
 const WithdrawFundForm = () => {
   const data = useContextData();
   const [paymentMethod, setPaymentMethod] = useState("ach");
   const [amount, setAmount] = useState(data?.userData?.totalAmount || 0);
   const [createWithdraw] = useCreateWithdrawMutation();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const fields = paymentMethod === "ach" ? ACH_FIELDS : CHECK_FIELDS;
+
+  // Same "required" rules the previous antd form enforced.
+  const onFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const values: Record<string, string> = {};
+    const nextErrors: Record<string, string> = {};
+    fields.forEach((field) => {
+      const value = String(formData.get(field.name) ?? "").trim();
+      values[field.name] = value;
+      if (!value) nextErrors[field.name] = field.message;
+    });
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length === 0) void handleSubmit(values);
+  };
+
+  const clearError = (name: string) =>
+    setErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      return next;
+    });
 
   // Submit handler
   const handleSubmit = async (values: Record<string, unknown>) => {
@@ -67,12 +118,13 @@ const WithdrawFundForm = () => {
           <span className="text-[#2FC191]">Total Funds : </span> $
           {data?.userData?.totalAmount}
         </h2>
-        <Form.Item name="amount">
+        <Field>
           <div className="flex justify-center items-center gap-2 max-w-[400px] mx-auto md:flex-row flex-col">
-            <p className="text-[#053697] text-2xl whitespace-nowrap">
+            <label htmlFor="withdrawAmount" className="text-[#053697] text-2xl whitespace-nowrap">
               Enter amount
-            </p>
-            <Input
+            </label>
+            <TextInput
+              id="withdrawAmount"
               value={amount}
               onChange={(e) => {
                 toast.dismiss();
@@ -88,18 +140,23 @@ const WithdrawFundForm = () => {
               placeholder="Enter Your Amount"
             />
           </div>
-        </Form.Item>
+        </Field>
 
         <div className="flex flex-col md:flex-row gap-2">
           <div className="w-full md:w-2/5 p-4 border rounded-lg ">
-            <Form.Item>
-              <Radio.Group
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full"
-              >
+            <Field>
+              <div role="radiogroup" aria-label="Withdraw method" className="w-full">
                 <div className="flex items-center p-3 border rounded-lg border-green-400">
-                  <Radio value="ach" className="flex items-center">
+                  <RadioOption
+                    name="withdrawMethod"
+                    value="ach"
+                    checked={paymentMethod === "ach"}
+                    onChange={(value) => {
+                      setPaymentMethod(value);
+                      setErrors({});
+                    }}
+                    className="flex items-center"
+                  >
                     <div className="flex flex-nowrap gap-2 items-center justify-between">
                       <span className="font-medium text-lg text-[#053697]">
                         ACH
@@ -112,10 +169,19 @@ const WithdrawFundForm = () => {
                         className="w-[100px]"
                       />
                     </div>
-                  </Radio>
+                  </RadioOption>
                 </div>
                 <div className="flex items-center p-3 border rounded-lg border-green-400 mt-4">
-                  <Radio value="check" className="flex items-center">
+                  <RadioOption
+                    name="withdrawMethod"
+                    value="check"
+                    checked={paymentMethod === "check"}
+                    onChange={(value) => {
+                      setPaymentMethod(value);
+                      setErrors({});
+                    }}
+                    className="flex items-center"
+                  >
                     <div className="flex flex-nowrap gap-2 items-center justify-between">
                       <span className="font-medium text-lg text-[#053697]">
                         Check
@@ -128,251 +194,53 @@ const WithdrawFundForm = () => {
                         className="w-[50px]"
                       />
                     </div>
-                  </Radio>
+                  </RadioOption>
                 </div>
-              </Radio.Group>
-            </Form.Item>
+              </div>
+            </Field>
           </div>
 
           <div className="w-full md:w-3/5 p-4 bg-gray-50 rounded-lg">
-            {paymentMethod === "ach" ? (
-              <Form layout="vertical" onFinish={handleSubmit}>
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Bank Account Number
-                    </span>
-                  }
-                  name="bankAccountNumber"
-                  className="mt-4"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your bank account number!",
-                    },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Bank Account Number"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Routing Number
-                    </span>
-                  }
-                  name="routingNumber"
-                  className="mt-4"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your routing number!",
-                    },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Routing Number"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Account Type
-                    </span>
-                  }
-                  name="accountType"
-                  className="mt-4"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your account type!",
-                    },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Account Type"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Bank Name
-                    </span>
-                  }
-                  name="bankName"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your bank name!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Bank Name"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Account Holder Name
-                    </span>
-                  }
-                  name="accountHolderName"
-                  className="mt-4"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your account holder name!",
-                    },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Account Holder Name"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item className="mt-6">
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    className="w-full bg-[#053697] h-[42px] text-white font-semibold py-3 rounded-lg hover:bg-[#053697]/90 transition duration-300"
+            {/* key resets the inputs when switching between ACH and Check */}
+            <form key={paymentMethod} onSubmit={onFormSubmit} noValidate>
+              {fields.map((field) => {
+                const id = `withdraw-${field.name}`;
+                return (
+                  <Field
+                    key={field.name}
+                    htmlFor={id}
+                    required
+                    error={errors[field.name]}
+                    className="mt-4"
+                    label={
+                      <span className="text-lg font-medium text-[#053697]">
+                        {field.label}
+                      </span>
+                    }
                   >
-                    Withdraw Now
-                  </Button>
-                </Form.Item>
-              </Form>
-            ) : (
-              <Form layout="vertical" onFinish={handleSubmit}>
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Full Name
-                    </span>
-                  }
-                  name="fullName"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your full name!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Full Name"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Email
-                    </span>
-                  }
-                  name="email"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your Email!" },
-                  ]}
-                >
-                  <Input
-                    type="email"
-                    placeholder="Enter Email"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
+                    <TextInput
+                      id={id}
+                      name={field.name}
+                      type={field.type ?? "text"}
+                      placeholder={field.placeholder}
+                      invalid={Boolean(errors[field.name])}
+                      aria-describedby={errors[field.name] ? `${id}-error` : undefined}
+                      onChange={() => clearError(field.name)}
+                      className="rounded-lg border border-green-400"
+                    />
+                  </Field>
+                );
+              })}
 
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Street Address
-                    </span>
-                  }
-                  name="streetAddress"
-                  className="mt-4"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your street address!",
-                    },
-                  ]}
+              <Field className="mt-6">
+                <PrimaryButton
+                  type="submit"
+                  className="w-full bg-[#053697] h-[42px] text-white font-semibold py-3 rounded-lg hover:bg-[#053697]/90 transition duration-300"
                 >
-                  <Input
-                    placeholder="Enter Street Address"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      City
-                    </span>
-                  }
-                  name="city"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your city!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter City"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      State
-                    </span>
-                  }
-                  name="state"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your state!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter State"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  label={
-                    <span className="text-lg font-medium text-[#053697]">
-                      Zip Code
-                    </span>
-                  }
-                  name="zipCode"
-                  className="mt-4"
-                  rules={[
-                    { required: true, message: "Please input your zip code!" },
-                  ]}
-                >
-                  <Input
-                    placeholder="Enter Zip Code"
-                    className="rounded-lg border border-green-400"
-                  />
-                </Form.Item>
-
-                <Form.Item className="mt-6">
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    className="w-full bg-[#053697] h-[42px] text-white font-semibold py-3 rounded-lg hover:bg-[#053697]/90 transition duration-300"
-                  >
-                    Withdraw Now
-                  </Button>
-                </Form.Item>
-              </Form>
-            )}
+                  Withdraw Now
+                </PrimaryButton>
+              </Field>
+            </form>
           </div>
         </div>
       </div>

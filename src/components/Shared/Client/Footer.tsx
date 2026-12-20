@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube, FaLinkedinIn } from "react-icons/fa";
 import {
   ArrowUp,
   Mail,
@@ -130,6 +130,11 @@ const Footer: React.FC = () => {
       name: "YouTube",
       href: "https://www.youtube.com/@PROTIPPZ",
       icon: <FaYoutube className="w-4 h-4" />,
+    },
+    {
+      name: "LinkedIn",
+      href: "https://www.linkedin.com/company/protippz",
+      icon: <FaLinkedinIn className="w-4 h-4" />,
     },
   ];
 

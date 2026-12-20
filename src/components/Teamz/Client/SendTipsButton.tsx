@@ -558,7 +558,7 @@ const SendTipsButton: React.FC<SendTipsButtonProps> = ({
 
             {/* Emerald Celebration Icon */}
             <div className="w-24 h-24 rounded-2xl text-emerald-600 border overflow-hidden border-emerald-200/80 flex items-center justify-center mx-auto mb-4">
-              <Image src={"/success.jpg"} alt="Success" width={150} height={150} className="w-full h-full object-contain" />
+              <Image src={"/success.webp"} alt="Success" width={150} height={150} className="w-full h-full object-contain" />
             </div>
 
             <span className="text-[10px] font-black uppercase tracking-widest text-[#2FC191] block mb-1">

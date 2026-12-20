@@ -67,10 +67,13 @@ function FeedCardSkeleton() {
   );
 }
 
-export default function CommunityPage({
+export default function CommunityFeed({
   initialPostId,
+  initialPosts,
 }: {
   initialPostId?: string;
+  /** First page rendered on the server (crawlable); the client query takes over after hydration. */
+  initialPosts?: Post[];
 } = {}) {
   const router = useRouter();
   const { userData } = useAuth();
@@ -80,7 +83,8 @@ export default function CommunityPage({
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState<ContentCategory>("All");
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<Post[]>(initialPosts ?? []);
+  const filtersChanged = useRef(false);
 
   const [selectedPostForModal, setSelectedPostForModal] = useState<Post | null>(
     null,
@@ -108,6 +112,11 @@ export default function CommunityPage({
 
   // Reset page and accumulated posts when search or category changes
   useEffect(() => {
+    // Skip the initial run so server-rendered posts are not wiped on hydration.
+    if (!filtersChanged.current) {
+      filtersChanged.current = true;
+      return;
+    }
     setPage(1);
     setPosts([]);
   }, [debouncedSearchQuery, selectedCategory]);
@@ -134,10 +143,8 @@ export default function CommunityPage({
     isLoading,
     isFetching,
     isError,
-    error,
     refetch,
   } = useGetAllCommunityPostsQuery(queryParams);
-  console.log(error);
   const meta = apiResponse?.data?.meta;
   const rawResults = apiResponse?.data?.result;
   const hasMorePages = Boolean(meta && page < meta.totalPage);
@@ -658,7 +665,7 @@ export default function CommunityPage({
 
             {/* Posts List */}
             <div className="space-y-4">
-              {isLoading && page === 1 ? (
+              {isLoading && page === 1 && posts.length === 0 ? (
                 <>
                   <FeedCardSkeleton />
                   <FeedCardSkeleton />

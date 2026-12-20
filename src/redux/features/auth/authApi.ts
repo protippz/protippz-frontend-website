@@ -45,6 +45,10 @@ export interface RegisterRequest {
 }
 
 export interface GoogleLoginRequest {
+  /** Google OAuth access token (button sign-in). The backend verifies it with Google. */
+  accessToken?: string;
+  /** Google ID token (One Tap). The backend verifies it with Google. */
+  idToken?: string;
   name: string;
   picture?: string;
   email: string;

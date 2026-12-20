@@ -3,7 +3,7 @@ import { buildMetadata } from "@/lib/seo";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import rewardsArt from "@/../public/new/rewards-special.jpg";
+import rewardsArt from "@/../public/new/rewards-special.webp";
 
 export const metadata: Metadata = buildMetadata({
   title: "Send Tippz, Earn Rewardz, Win Prizes",

@@ -9,7 +9,7 @@ import type { CommunityPostBackendItem } from "@/types/community";
 export const revalidate = 3600;
 
 const PAGE_SIZE = 100;
-const MAX_PAGES = 50; // hard cap: 5,000 URLs per entity type
+const MAX_PAGES = 200; // safety cap: 20,000 URLs per entity type (sitemap limit is 50,000)
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
@@ -50,10 +50,10 @@ const lastModified = (value?: string) => {
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  // No lastModified on static routes: stamping "now" on every request makes
+  // Google distrust the sitemap's lastmod values. Only real dates are emitted.
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({
     url: siteUrl(r.path),
-    lastModified: now,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
@@ -85,7 +85,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const postEntries: MetadataRoute.Sitemap = posts
     .filter((p) => p?._id)
     .map((p) => ({
-      url: siteUrl(`/community/post/${encodeURIComponent(p.slug || p._id)}`),
+      url: siteUrl(
+        `/community/${p.category === "Blog Article" ? "blog" : "post"}/${encodeURIComponent(p.slug || p._id)}`,
+      ),
       lastModified: lastModified(p.updatedAt || p.createdAt),
       changeFrequency: "monthly",
       priority: 0.6,

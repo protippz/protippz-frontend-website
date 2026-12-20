@@ -3,7 +3,10 @@ import JsonLd from "@/components/seo/JsonLd";
 import { imageUrl, SITE_URL } from "@/lib/api/config";
 import { getCommunityPost } from "@/lib/api/queries";
 import { DEFAULT_OG_IMAGE as SEO_DEFAULT_OG_IMAGE } from "@/lib/seo";
-import CommunityPage from "../../page";
+import CommunityFeed from "../../CommunityFeed";
+
+const canonicalPath = (p: { slug?: string; _id?: string; category?: string } | null | undefined, fallback: string) =>
+  `/community/${p?.category === "Blog Article" ? "blog" : "post"}/${encodeURIComponent(p?.slug || p?._id || fallback)}`;
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -67,7 +70,7 @@ export async function generateMetadata({
     ogImageUrl = imageUrl(ogImageUrl);
   }
 
-  const postUrl = `${BASE_SITE_URL}/community/post/${encodeURIComponent(id)}`;
+  const postUrl = `${BASE_SITE_URL}${canonicalPath(post, id)}`;
   const authorName = post.user?.name || "ProTippz Member";
   const isPng = ogImageUrl.toLowerCase().endsWith(".png");
   const imageMime = isPng ? "image/png" : "image/jpeg";
@@ -158,7 +161,7 @@ export default async function PostPage({ params }: PageProps) {
     ogImageUrl = imageUrl(ogImageUrl);
   }
 
-  const postUrl = `${BASE_SITE_URL}/community/post/${encodeURIComponent(resolvedParams.id)}`;
+  const postUrl = `${BASE_SITE_URL}${canonicalPath(post, resolvedParams.id)}`;
   const authorName = post?.user?.name || "ProTippz Member";
 
   const jsonLd = {
@@ -191,7 +194,7 @@ export default async function PostPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <CommunityPage initialPostId={resolvedParams.id} />
+      <CommunityFeed initialPostId={resolvedParams.id} />
     </>
   );
 }

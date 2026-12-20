@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useState } from "react";
+import React, { memo, useCallback, useState } from "react";
 import {
   Search,
   X,
@@ -14,7 +14,7 @@ import {
   Radio,
   Megaphone,
 } from "lucide-react";
-import { Drawer } from "antd";
+import { Drawer } from "@/components/ui/drawer";
 import { ContentCategory } from "@/types/community";
 
 interface CommunitySearchBarProps {
@@ -65,6 +65,7 @@ const CommunitySearchBar = memo(function CommunitySearchBar({
   onSelectCategory,
 }: CommunitySearchBarProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   return (
     <div className="sticky top-14 z-30 py-2 sm:py-3 backdrop-blur-md transition-all w-full border-b border-border/50">
@@ -116,13 +117,13 @@ const CommunitySearchBar = memo(function CommunitySearchBar({
       {onSelectCategory && (
         <Drawer
           title={
-            <div className="flex items-center gap-2 text-[#053697] font-bold text-sm sm:text-base z-999!!">
+            <div className="flex items-center gap-2 text-[#053697] font-bold text-sm sm:text-base">
               <SlidersHorizontal className="w-4 h-4 text-[#2FC191]" />
               <span>Filter Categories</span>
             </div>
           }
-          placement="right"
-          onClose={() => setIsDrawerOpen(false)}
+          side="right"
+          onClose={closeDrawer}
           open={isDrawerOpen}
           width={300}
         >

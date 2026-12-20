@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import Image from "next/image";
-import successImage from "@/Assets/success.jpg";
+import successImage from "@/Assets/success.webp";
 const PaymentSuccessContent = () => {
   const searchParams = useSearchParams();
   const sessionId = searchParams?.get("session_id") || "";

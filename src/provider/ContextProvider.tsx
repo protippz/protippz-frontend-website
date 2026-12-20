@@ -6,7 +6,6 @@ import React, {
   ReactNode,
   useEffect,
 } from 'react';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { Toaster } from '@/components/ui/toast';
 import { ConfirmDialogHost } from '@/components/ui/confirm-dialog';
 import OneSignalHandler from '@/components/OneSignal/OneSignalHandler';
@@ -81,8 +80,6 @@ interface Props {
 export const useContextData = () => useContext(AuthContext);
 
 const AuthProvider = ({ children }: Props) => {
-  const GOOGLE_CLIENT_ID = `${process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}`;
-
   const [userData, setUserData] = useState<User | null>(null);
   const { data, isLoading, refetch } = useGetMyProfileQuery()
 
@@ -93,14 +90,12 @@ const AuthProvider = ({ children }: Props) => {
   }, [data]);
 
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <AuthContext.Provider value={{ userData, loading: isLoading, hardLoad: () => refetch() }}>
-        <OneSignalHandler />
-        {children}
-        <Toaster />
-        <ConfirmDialogHost />
-      </AuthContext.Provider>
-    </GoogleOAuthProvider>
+    <AuthContext.Provider value={{ userData, loading: isLoading, hardLoad: () => refetch() }}>
+      <OneSignalHandler />
+      {children}
+      <Toaster />
+      <ConfirmDialogHost />
+    </AuthContext.Provider>
   );
 };
 

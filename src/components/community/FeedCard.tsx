@@ -23,6 +23,32 @@ import { getEmbedVideoUrl, sharePostLink } from "./helpers";
 import { levelColors, categoryStyles } from "./data/mockData";
 import { Post, ContentCategory } from "@/types/community";
 
+/**
+ * Real link to the post's own page so search engines can discover it.
+ * A plain click still bubbles to the card (opens the modal as before);
+ * Ctrl/Cmd/middle-click opens the article page in a new tab.
+ */
+function PostTitleLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="text-inherit no-underline"
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) {
+          e.stopPropagation();
+          return;
+        }
+        e.preventDefault();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+const postPath = (post: Post, blog: boolean) =>
+  `/community/${blog ? "blog" : "post"}/${encodeURIComponent(post?.slug || post?.id || "")}`;
+
 interface FeedCardProps {
   post: Post;
   onLike: (postId: string) => void;
@@ -79,7 +105,9 @@ export const FeedCard: React.FC<FeedCardProps> = memo(function FeedCard({
   const userLevel = post?.user?.level || "Bronze";
   const levelColor = levelColors[userLevel] || levelColors.Bronze;
   const catStyle = post?.category ? categoryStyles[post?.category] : null;
-  const postContent = post?.content || "";
+  // Feed previews sit under the page's own <h1>; demote any <h1> inside post HTML
+  // (identical look – headings in .rich-text-content share the same styles).
+  const postContent = (post?.content || "").replace(/<(\/?)h1\b/gi, "<$1h2");
   const isLongText = postContent.length > 110;
   const videoEmbedSrc = getEmbedVideoUrl(post?.videoUrl, post?.videoEmbedCode);
 
@@ -199,7 +227,7 @@ export const FeedCard: React.FC<FeedCardProps> = memo(function FeedCard({
             <div>
               {post?.title && (
                 <h2 className="text-lg sm:text-xl md:text-[22px] lg:text-2xl font-bold text-slate-900 group-hover:text-[#053697] transition-colors leading-snug sm:leading-tight line-clamp-2 mb-2">
-                  {post?.title}
+                  <PostTitleLink href={postPath(post, true)}>{post?.title}</PostTitleLink>
                 </h2>
               )}
 
@@ -404,7 +432,7 @@ export const FeedCard: React.FC<FeedCardProps> = memo(function FeedCard({
       <div className="mb-2.5">
         {post?.title && (
           <h2 className="text-xl font-bold transition-colors leading-snug cursor-pointer hover:text-[#2FC191]">
-            {post?.title}
+            <PostTitleLink href={postPath(post, false)}>{post?.title}</PostTitleLink>
           </h2>
         )}
 

@@ -69,8 +69,8 @@ export async function generateMetadata({
     ogImageUrl = imageUrl(ogImageUrl);
   }
 
-  const blogUrl = `${BASE_SITE_URL}/community/blog/${encodeURIComponent(id)}`;
-  const authorName = post.user?.name || "Douglas Reyner";
+  const blogUrl = `${BASE_SITE_URL}/community/blog/${encodeURIComponent(post.slug || post._id || id)}`;
+  const authorName = post.user?.name || "PROTIPPZ Team";
   const isPng = ogImageUrl.toLowerCase().endsWith(".png");
   const imageMime = isPng ? "image/png" : "image/jpeg";
   const oembedUrl = `${BASE_SITE_URL}/api/oembed?url=${encodeURIComponent(blogUrl)}`;
@@ -182,8 +182,8 @@ export default async function BlogPage({ params }: PageProps) {
     ogImageUrl = imageUrl(ogImageUrl);
   }
 
-  const blogUrl = `${BASE_SITE_URL}/community/blog/${encodeURIComponent(resolvedParams.id)}`;
-  const authorName = mappedPost.user?.name || "Douglas Reyner";
+  const blogUrl = `${BASE_SITE_URL}/community/blog/${encodeURIComponent(rawPost?.slug || rawPost?._id || resolvedParams.id)}`;
+  const authorName = mappedPost.user?.name || "PROTIPPZ Team";
 
   const jsonLd = {
     "@context": "https://schema.org",

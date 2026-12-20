@@ -2,6 +2,7 @@
 
 import React, { memo, useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { imageUrl } from "@/lib/api/config";
 import BookmarkButton from "../Shared/Client/BookmarkButton";
 import ptLogo from "@/Assets/PT Logo.png";
@@ -85,6 +86,7 @@ const TeamzCards: React.FC<TeamzCardsProps> = ({ token, item }) => {
   return (
     <SendTipsButton item={item} token={token}>
       {({ openTip, openDetails }) => {
+        const profileHref = item?._id ? `/teamz/${item._id}` : "/teamz";
         return (
           <div className="relative bg-white/95 backdrop-blur-xl border border-slate-200/90 hover:border-slate-300 rounded-[24px] sm:rounded-[28px]  transition-colors duration-300 overflow-hidden group">
             <div className="flex flex-col md:flex-row items-stretch p-3.5 sm:p-5 md:p-6 gap-2 sm:gap-2">
@@ -183,11 +185,12 @@ const TeamzCards: React.FC<TeamzCardsProps> = ({ token, item }) => {
                   {/* Team Name */}
                   <div className="mt-3 sm:mt-3.5">
                     <h3
-                      onClick={openDetails}
                       className="text-2xl sm:text-3xl line-clamp-1 lg:text-[34px] font-black uppercase text-[#053697] tracking-tight leading-tight hover:text-[#042870] transition-colors cursor-pointer"
                       title={item?.name || "Team"}
                     >
-                      {item?.name || "OFFICIAL TEAM"}
+                      <Link href={profileHref} className="hover:text-[#042870] transition-colors">
+                        {item?.name || "OFFICIAL TEAM"}
+                      </Link>
                     </h3>
 
                     {/* Subline on mobile for handle */}
@@ -213,15 +216,14 @@ const TeamzCards: React.FC<TeamzCardsProps> = ({ token, item }) => {
                     <span>SEND TIP</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={openDetails}
+                  <Link
+                    href={profileHref}
                     className="flex-1 min-w-0 h-11 sm:h-12 px-5 sm:px-6 rounded-md bg-[#053697] hover:bg-[#042870] text-white font-black text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer"
                     title={`View profile for ${item?.name || "Team"}`}
                   >
                     <span className="truncate">VIEW TEAM PROFILE</span>
                     <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white shrink-0" />
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>
